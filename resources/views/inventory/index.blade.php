@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('page_title','Inventory Management')
+@section('content')
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Ingredients / Raw Materials</h3>@if(auth()->user()->isAdmin())<a class="btn btn-primary" href="{{ route('inventory.create') }}">+ Add Inventory</a>@endif</div><div class="table-wrap"><table><tr><th>Ingredient</th><th>SKU</th><th>Stock</th><th>Reorder</th><th>Unit Cost</th><th>Expiry</th><th>Status</th><th>Action</th></tr>@foreach($items as $item)<tr><td><b>{{ $item->name }}</b><div class="mini">{{ $item->supplier->name ?? '-' }}</div></td><td>{{ $item->sku }}</td><td>{{ $item->stock_qty }} {{ $item->unit }}</td><td>{{ $item->reorder_level }}</td><td>{{ money_lkr($item->unit_cost) }}</td><td>{{ $item->expiry_date?->format('Y-m-d') ?? '-' }}</td><td><span class="badge {{ $item->is_low ? 'badge-bad':'badge-ok' }}">{{ $item->is_low ? 'LOW STOCK':'HEALTHY' }}</span></td><td><a class="btn btn-soft" href="{{ route('inventory.edit',$item) }}">Edit</a></td></tr>@endforeach</table></div><br>{{ $items->links() }}</div>
+@endsection

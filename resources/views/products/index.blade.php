@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('page_title','Product Management')
+@section('content')
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Bakery Products</h3><a class="btn btn-primary" href="{{ route('products.create') }}">+ Add Product</a></div><div class="table-wrap"><table><tr><th>Product</th><th>SKU</th><th>Category</th><th>Price</th><th>Stock</th><th>Supplier</th><th>Action</th></tr>@foreach($products as $p)<tr><td><b>{{ $p->name }}</b><div class="mini">{{ $p->description }}</div></td><td>{{ $p->sku }}</td><td>{{ $p->category }}</td><td>{{ money_lkr($p->price) }}</td><td><span class="badge {{ $p->stock <= $p->reorder_level ? 'badge-warn':'badge-ok' }}">{{ $p->stock }}</span></td><td>{{ $p->supplier->name ?? '-' }}</td><td><a class="btn btn-soft" href="{{ route('products.edit',$p) }}">Edit</a><form style="display:inline" method="post" action="{{ route('products.destroy',$p) }}">@csrf @method('DELETE')<button class="btn btn-danger" onclick="return confirm('Delete product?')">Delete</button></form></td></tr>@endforeach</table></div><br>{{ $products->links() }}</div>
+@endsection

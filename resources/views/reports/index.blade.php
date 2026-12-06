@@ -1,0 +1,12 @@
+@extends('layouts.app')
+@section('page_title','Reports & Finance Charts')
+@section('content')
+<form class="card" method="get"><div class="form-grid"><div class="field"><label>From</label><input class="input" type="date" name="from" value="{{ $from }}"></div><div class="field"><label>To</label><input class="input" type="date" name="to" value="{{ $to }}"></div></div><br><button class="btn btn-primary">Filter Reports</button></form><br>
+<div class="grid grid-4"><div class="card stat"><div class="label">Total Sales</div><div class="value">{{ money_lkr($totalSales) }}</div></div><div class="card stat"><div class="label">Orders</div><div class="value">{{ $totalOrders }}</div></div><div class="card stat"><div class="label">Average Bill</div><div class="value">{{ money_lkr($averageBill) }}</div></div><div class="card stat"><div class="label">Net Profit</div><div class="value">{{ money_lkr($profit) }}</div></div></div><br>
+<div class="grid grid-2"><div class="card"><h3>Daily Finance Chart</h3><canvas id="dailyChart" class="chart"></canvas></div><div class="card"><h3>Product Revenue Chart</h3><canvas id="productRevenue" class="chart"></canvas></div></div><br>
+<div class="grid grid-2"><div class="card"><h3>Product Sales Report</h3><div class="table-wrap"><table><tr><th>Product</th><th>Qty Sold</th><th>Revenue</th></tr>@foreach($productSales as $p)<tr><td>{{ $p->name }}</td><td>{{ $p->qty }}</td><td>{{ money_lkr($p->revenue) }}</td></tr>@endforeach</table></div></div><div class="card"><h3>Inventory Report</h3><div class="table-wrap"><table><tr><th>Item</th><th>Stock</th><th>Reorder</th><th>Status</th></tr>@foreach($inventory as $i)<tr><td>{{ $i->name }}</td><td>{{ $i->stock_qty }} {{ $i->unit }}</td><td>{{ $i->reorder_level }}</td><td><span class="badge {{ $i->is_low?'badge-bad':'badge-ok' }}">{{ $i->is_low?'LOW':'OK' }}</span></td></tr>@endforeach</table></div></div></div><br>
+<div class="card"><h3>Staff Activity Gantt Report</h3><div class="gantt">@foreach($tasks as $task)<div class="gantt-row"><div><b>{{ $task->title }}</b><div class="mini">{{ $task->staff->name ?? '-' }} | {{ $task->status }}</div></div><div class="gantt-line"><div class="gantt-bar" style="left:{{ ($loop->index*8)%60 }}%;width:{{ 22+($loop->index*6)%38 }}%"></div></div></div>@endforeach</div></div>
+@endsection
+@push('scripts')
+<script>drawLineChart('dailyChart', @json($dailyLabels), @json($dailyValues));drawBarChart('productRevenue', @json($productSales->pluck('name')), @json($productSales->pluck('revenue')));</script>
+@endpush
